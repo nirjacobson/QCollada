@@ -38,31 +38,39 @@ const QMatrix4x4& QCollada::Node::transform() const
   return _transform;
 }
 
-bool QCollada::Node::depthFirst(NodeVisitor visitor)
+bool QCollada::Node::depthFirst(NodeVisitor visitor, NodeVisitor visitorAfter)
 {
     if (visitor(*this)) {
         return true;
     }
 
     for (Node* childNode : _children) {
-      if (childNode->depthFirst(visitor)) {
+        if (childNode->depthFirst(visitor, visitorAfter)) {
           return true;
       }
+    }
+
+    if (visitorAfter(*this)) {
+        return true;
     }
 
     return false;
 }
 
-bool QCollada::Node::depthFirst(NodeVisitorConst visitor) const
+bool QCollada::Node::depthFirst(NodeVisitorConst visitor, NodeVisitorConst visitorAfter) const
 {
     if (visitor(*this)) {
         return true;
     }
 
     for (const Node* childNode : _children) {
-      if (childNode->depthFirst(visitor)) {
+      if (childNode->depthFirst(visitor, visitorAfter)) {
           return true;
       }
+    }
+
+    if (visitorAfter(*this)) {
+        return true;
     }
 
     return false;

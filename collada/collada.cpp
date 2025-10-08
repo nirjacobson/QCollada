@@ -974,6 +974,7 @@ QCollada::Node* QCollada::Collada::parseColladaLibraryVisualSceneNode(QDomElemen
     nodeItem = new InstanceController(instanceElement.attribute("url"), skeletonElement.text().trimmed(), instanceMaterials);
   }
 
+
   Node::Type type = Node::Type::NODE;
   if (nodeElement.attribute("type") == "NODE") {
     type = Node::Type::NODE;

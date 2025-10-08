@@ -26,8 +26,8 @@ namespace QCollada {
       const QList<Node*>& children() const;
       void addChild(Node* node);
 
-      bool depthFirst(NodeVisitor visitor);
-      bool depthFirst(NodeVisitorConst visitor) const;
+      bool depthFirst(NodeVisitor visitor, NodeVisitor visitorAfter = [](Node&){ return false; });
+      bool depthFirst(NodeVisitorConst visitor, NodeVisitorConst visitorAfter = [](const Node&){ return false; }) const;
 
       Type type() const;
       const QString& id() const;
