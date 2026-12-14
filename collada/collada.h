@@ -64,6 +64,9 @@ class AnimationClip;
       static Collada parse(const QString& filename);
       static QDomDocument marshal(const Collada& collada);
 
+      Collada& operator=(Collada& other);
+      Collada& operator=(const Collada& other) = delete;
+
     private:
       QMap<QString, Camera*> _cameras;
       QMap<QString, Light*> _lights;

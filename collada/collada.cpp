@@ -60,6 +60,10 @@ QCollada::Collada::~Collada()
   for (const VisualScene* visualScene : _visualScenes.values()) {
     delete visualScene;
   }
+
+  if (_scene) {
+    delete _scene;
+  }
 }
 
 void QCollada::Collada::addCamera(const QString& id, Camera* camera)
@@ -247,6 +251,32 @@ QDomDocument QCollada::Collada::marshal(const Collada &collada) {
   writeCollada(collada, document);
 
   return document;
+}
+
+QCollada::Collada & QCollada::Collada::operator=(Collada &other) {
+  _cameras = other._cameras;
+  _lights = other._lights;
+  _effects = other._effects;
+  _materials = other._materials;
+  _geometries = other._geometries;
+  _animations = other._animations;
+  _animationClips = other._animationClips;
+  _controllers = other._controllers;
+  _visualScenes = other._visualScenes;
+  _scene = other._scene;
+
+  other._cameras.clear();
+  other._lights.clear();
+  other._effects.clear();
+  other._materials.clear();
+  other._geometries.clear();
+  other._animations.clear();
+  other._animationClips.clear();
+  other._controllers.clear();
+  other._visualScenes.clear();
+  other._scene = nullptr;
+
+  return *this;
 }
 
 void QCollada::Collada::parseCollada(QDomDocument& document, Collada& collada)
