@@ -1291,7 +1291,7 @@ void QCollada::JSON::writeColladaLibraryAnimationClip(const AnimationClip &anima
 
         instanceAnimationArray.append(instanceAnimationObject);
     }
-    animationClipObject["instance_animation"] = instanceAnimationArray;
+    animationClipObject["instance_animations"] = instanceAnimationArray;
 
     libraryAnimationClips.append(animationClipObject);
     root["library_animation_clips"] = libraryAnimationClips;
