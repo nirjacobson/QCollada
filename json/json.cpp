@@ -5,19 +5,21 @@
 #include "json.h"
 
 QCollada::Collada QCollada::JSON::parse(const QString &filename) {
-    Collada collada;
-
     QFile file(filename);
 
     if (!file.exists() || !file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         qDebug() << "Check your file";
-        return collada;
+        return {};
     }
 
     QJsonDocument document = QJsonDocument::fromJson(file.readAll());
 
-    parseCollada(document, collada);
+    return parse(document);
+}
 
+QCollada::Collada QCollada::JSON::parse(QJsonDocument &document) {
+    Collada collada;
+    parseCollada(document, collada);
     return collada;
 }
 

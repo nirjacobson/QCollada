@@ -10,6 +10,7 @@ namespace QCollada {
     class JSON {
     public:
         static Collada parse(const QString& filename);
+        static Collada parse(QJsonDocument& document);
         static QJsonDocument toJSON(const Collada& collada);
 
     private:
