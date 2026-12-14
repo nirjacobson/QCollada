@@ -62,6 +62,7 @@ class AnimationClip;
       const Asset* resolve(const QString& url) const;
 
       static Collada parse(const QString& filename);
+      static QDomDocument marshal(const Collada& collada);
 
     private:
       QMap<QString, Camera*> _cameras;
@@ -111,6 +112,40 @@ class AnimationClip;
       static void parseColladaLibraryVisualScene(QDomElement& visualSceneElement, Collada& collada);
       static Node* parseColladaLibraryVisualSceneNode(QDomElement& nodeElement);
       static QList<QDomElement> directDescendentsByTagName(QDomElement& parent, const QString& tagName);
+
+      static void writeCollada(const Collada& collada, QDomDocument& document);
+      static void writeColladaLibraryCameras(const Collada& collada, QDomDocument& document);
+      static void writeColladaLibraryCamera(const Camera& camera, QDomDocument& document, const QString& id);
+      static void writeColladaLibraryLights(const Collada& collada, QDomDocument& document);
+      static void writeColladaLibraryLight(const Light& light, QDomDocument& document, const QString& id);
+      static void writeColladaLibraryImages(const Collada& collada, QDomDocument& document);
+      static void writeColladaLibraryImage(const Image& image, QDomDocument& document, const QString& id);
+      static void writeColladaLibraryEffects(const Collada& collada, QDomDocument& document);
+      static void writeColladaLibraryEffect(const Effect& effect, QDomDocument& document, const QString& id);
+      static void writeColladaLibraryMaterials(const Collada& collada, QDomDocument& document);
+      static void writeColladaLibraryMaterial(const Material& material, QDomDocument& document, const QString& id);
+      static void writeColladaLibraryGeometries(const Collada& collada, QDomDocument& document);
+      static void writeColladaLibraryGeometry(const Geometry& geometry, QDomDocument& document, const QString& id);
+      static QDomElement writeColladaLibraryGeometryMesh(QDomDocument& document, const Mesh& mesh, const QString& geometryId);
+      static QDomElement writeColladaLibraryGeometryMeshSource(QDomDocument& document, const Source& source, const QString& sourceId);
+      static QDomElement writeColladaLibraryGeometryMeshVertices(QDomDocument& document, const Vertices& vertices, const Triangles& triangles);
+      static QDomElement writeColladaLibraryGeometryMeshTriangles(QDomDocument& document, const Triangles& triangles);
+      static void writeColladaLibraryAnimations(const Collada& collada, QDomDocument& document);
+      static void writeColladaLibraryAnimation(const Animation& animation, QDomDocument& document, const QString& id);
+      static QDomElement writeColladaLibraryAnimationSource(QDomDocument& document, const Source& source, const QString& sourceId);
+      static QDomElement writeColladaLibraryAnimationSampler(QDomDocument& document, const Sampler& sampler, const Channel& channel);
+      static void writeColladaLibraryAnimationClips(const Collada& collada, QDomDocument& document);
+      static void writeColladaLibraryAnimationClip(const AnimationClip& animationClip, QDomDocument& document, const QString& id);
+      static void writeColladaLibraryControllers(const Collada& collada, QDomDocument& document);
+      static void writeColladaLibraryController(const Controller& controller, QDomDocument& document, const QString& id);
+      static QDomElement writeColladaLibraryControllerSkin(QDomDocument& document, const Skin& skin);
+      static QDomElement writeColladaLibraryControllerSkinSource(QDomDocument& document, const Source& source, const QString& sourceId);
+      static QDomElement writeColladaLibraryControllerSkinJoints(QDomDocument& document, const Joints& joints);
+      static QDomElement writeColladaLibraryControllerSkinVertexWeights(QDomDocument& document, const VertexWeights& vertexWeights);
+      static void writeColladaLibraryVisualScenes(const Collada& collada, QDomDocument& document);
+      static void writeColladaLibraryVisualScene(const VisualScene& visualScene, QDomDocument& document, const QString& id);
+      static QDomElement writeColladaLibraryVisualSceneNode(QDomDocument& document, const Node& node);
+      static void writeColladaScene(const Collada& collada, QDomDocument& document);
   };
 }
 
