@@ -413,7 +413,7 @@ void QCollada::JSON::parseColladaLibraryAnimation(QJsonObject &animationObject, 
 void QCollada::JSON::parseColladaLibraryAnimationClip(QJsonObject &animationClipObject, Collada &collada) {
     QString id = animationClipObject["id"].toString();
     QString name = animationClipObject["name"].toString();
-    QJsonArray instanceAnimationArray = animationClipObject["instance_animation"].toArray();
+    QJsonArray instanceAnimationArray = animationClipObject["instance_animations"].toArray();
 
     QList<InstanceAnimation> instanceAnimations;
     for (int i = 0; i < instanceAnimationArray.size(); i++) {
