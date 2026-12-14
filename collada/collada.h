@@ -39,6 +39,7 @@ namespace QCollada {
   class QCOLLADA_EXPORT Collada
   {
     friend class XML;
+    friend class JSON;
 
     public:
       Collada();

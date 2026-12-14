@@ -10,6 +10,7 @@ QCollada::Collada::Collada()
 QCollada::Collada::Collada(const QCollada::Collada& other)
   : _cameras(other._cameras)
   , _lights(other._lights)
+  , _images(other._images)
   , _effects(other._effects)
   , _materials(other._materials)
   , _geometries(other._geometries)
@@ -29,6 +30,9 @@ QCollada::Collada::~Collada()
   }
   for (const Light* light : _lights.values()) {
     delete light;
+  }
+  for (const Image* image : _images.values()) {
+    delete image;
   }
   for (const Effect* effect : _effects.values()) {
     delete effect;
@@ -222,6 +226,7 @@ const QCollada::Asset* QCollada::Collada::resolve(const QString& url) const
 QCollada::Collada & QCollada::Collada::operator=(Collada &other) {
   _cameras = other._cameras;
   _lights = other._lights;
+  _images = other._images;
   _effects = other._effects;
   _materials = other._materials;
   _geometries = other._geometries;
@@ -233,6 +238,7 @@ QCollada::Collada & QCollada::Collada::operator=(Collada &other) {
 
   other._cameras.clear();
   other._lights.clear();
+  other._images.clear();
   other._effects.clear();
   other._materials.clear();
   other._geometries.clear();

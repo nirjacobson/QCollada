@@ -29,7 +29,6 @@
 namespace QCollada {
     class XML {
     public:
-
         static Collada parse(const QString& filename);
         static QDomDocument toXML(const Collada& collada);
 

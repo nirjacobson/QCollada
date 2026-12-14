@@ -8,12 +8,13 @@ QCollada::Collada QCollada::XML::parse(const QString& filename)
   Collada collada;
 
   QFile file(filename);
-  QDomDocument document;
 
   if (!file.exists() || !file.open(QIODevice::ReadOnly | QIODevice::Text)) {
     qDebug() << "Check your file";
     return collada;
   }
+
+  QDomDocument document;
   document.setContent(&file);
 
   parseCollada(document, collada);
@@ -160,7 +161,12 @@ void QCollada::XML::parseColladaLibraryVisualScenes(QDomDocument& document, Coll
 
 void QCollada::XML::parseColladaScene(QDomDocument& document, Collada& collada)
 {
-  QDomElement sceneElement = document.elementsByTagName("scene").at(0).toElement();
+  QDomNodeList sceneElements = document.elementsByTagName("scene");
+  if (sceneElements.isEmpty()) {
+    return;
+  }
+
+  QDomElement sceneElement = sceneElements.at(0).toElement();
   QDomElement instanceVisualSceneElement = sceneElement.elementsByTagName("instance_visual_scene").at(0).toElement();
   InstanceVisualScene instanceVisualScene(instanceVisualSceneElement.attribute("url"));
   collada._scene = new Scene(instanceVisualScene);
@@ -192,11 +198,11 @@ void QCollada::XML::parseColladaLibraryLight(QDomElement& lightElement, Collada&
     color.setY(colorComponents.at(1).toFloat());
     color.setZ(colorComponents.at(2).toFloat());
 
-    float constantAttentuation = lightElement.elementsByTagName("constant_attenuation").at(0).toElement().text().trimmed().toFloat();
-    float linearAttentuation = lightElement.elementsByTagName("linear_attenuation").at(0).toElement().text().trimmed().toFloat();
-    float quadraticAttentuation = lightElement.elementsByTagName("quadratic_attenuation").at(0).toElement().text().trimmed().toFloat();
+    float constantAttenuation = lightElement.elementsByTagName("constant_attenuation").at(0).toElement().text().trimmed().toFloat();
+    float linearAttenuation = lightElement.elementsByTagName("linear_attenuation").at(0).toElement().text().trimmed().toFloat();
+    float quadraticAttenuation = lightElement.elementsByTagName("quadratic_attenuation").at(0).toElement().text().trimmed().toFloat();
 
-    Light* light = new PointLight(color, constantAttentuation, linearAttentuation, quadraticAttentuation);
+    Light* light = new PointLight(color, constantAttenuation, linearAttenuation, quadraticAttenuation);
 
     collada.addLight(id, light);
   }
