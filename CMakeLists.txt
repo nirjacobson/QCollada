@@ -103,6 +103,8 @@ add_library(QCollada SHARED
   instance/instancematerial.h
   instance/instancevisualscene.cpp
   instance/instancevisualscene.h
+  xml/xml.cpp
+  xml/xml.h
 )
 
 target_link_libraries(QCollada PRIVATE Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Gui Qt${QT_VERSION_MAJOR}::Xml)
