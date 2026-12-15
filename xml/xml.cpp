@@ -37,8 +37,9 @@ void QCollada::XML::parseCollada(QDomDocument& document, Collada& collada)
   parseColladaLibraryEffects(document, collada);
   parseColladaLibraryMaterials(document, collada);
   parseColladaLibraryGeometries(document, collada);
-  parseColladaLibraryAnimations(document, collada);
-  parseColladaLibraryAnimationClips(document, collada);
+  QMap<QString, QStringList> animationGroups;
+  parseColladaLibraryAnimations(document, collada, animationGroups);
+  parseColladaLibraryAnimationClips(document, collada, animationGroups);
   parseColladaLibraryControllers(document, collada);
   parseColladaLibraryVisualScenes(document, collada);
   parseColladaScene(document, collada);
@@ -111,18 +112,16 @@ void QCollada::XML::parseColladaLibraryGeometries(QDomDocument& document, Collad
   }
 }
 
-void QCollada::XML::parseColladaLibraryAnimations(QDomDocument& document, QCollada::Collada& collada)
+void QCollada::XML::parseColladaLibraryAnimations(QDomDocument& document, QCollada::Collada& collada, QMap<QString, QStringList>& animationGroups)
 {
   QDomElement libraryAnimationsElement = document.elementsByTagName("library_animations").at(0).toElement();
-  QDomNodeList animationElements = libraryAnimationsElement.elementsByTagName("animation");
 
-  for (int i = 0; i < animationElements.size(); i++) {
-    QDomElement animationElement = animationElements.at(i).toElement();
-    parseColladaLibraryAnimation(animationElement, collada);
+  for (QDomElement& animationElement : directDescendentsByTagName(libraryAnimationsElement, "animation")) {
+    parseColladaLibraryAnimation(animationElement, {}, collada, animationGroups);
   }
 }
 
-void QCollada::XML::parseColladaLibraryAnimationClips(QDomDocument& document, QCollada::Collada& collada)
+void QCollada::XML::parseColladaLibraryAnimationClips(QDomDocument& document, QCollada::Collada& collada, const QMap<QString, QStringList>& animationGroups)
 {
   QDomNodeList libraryAnimationClipsNodes = document.elementsByTagName("library_animation_clips");
 
@@ -132,7 +131,7 @@ void QCollada::XML::parseColladaLibraryAnimationClips(QDomDocument& document, QC
 
     for (int i = 0; i < animationClipElements.size(); i++) {
       QDomElement animationClipElement = animationClipElements.at(i).toElement();
-      parseColladaLibraryAnimationClip(animationClipElement, collada);
+      parseColladaLibraryAnimationClip(animationClipElement, collada, animationGroups);
     }
   }
 }
@@ -431,29 +430,73 @@ QCollada::Triangles QCollada::XML::parseColladaLibraryGeometryMeshTriangles(QDom
   return Triangles(trianglesElement.attribute("count").toInt(), trianglesElement.attribute("material"), inputs, data);
 }
 
-void QCollada::XML::parseColladaLibraryAnimation(QDomElement& animationElement, QCollada::Collada& collada)
+QStringList QCollada::XML::parseColladaLibraryAnimation(QDomElement& animationElement, const QList<QDomElement>& ancestors, QCollada::Collada& collada, QMap<QString, QStringList>& animationGroups)
 {
-  QString id = animationElement.attribute("id");
-  QDomNodeList sourceElements = animationElement.elementsByTagName("source");
-
-  QMap<QString, Source*> sources;
-  for (int i = 0; i < sourceElements.size(); i++) {
-    QDomElement sourceElement = sourceElements.at(i).toElement();
-    Source* source = parseColladaLibraryAnimationSource(sourceElement);
-    sources.insert(sourceElement.attribute("id"), source);
+  QList<QDomElement> scopes = { animationElement };
+  for (auto it = ancestors.rbegin(); it != ancestors.rend(); it++) {
+    scopes.append(*it);
   }
 
-  QDomElement samplerElement = animationElement.elementsByTagName("sampler").at(0).toElement();
-  Sampler sampler = parseColladaLibraryAnimationSampler(samplerElement);
+  const auto findById = [&scopes](const QString& tagName, const QString& id) {
+    for (QDomElement& scope : scopes) {
+      for (QDomElement& element : directDescendentsByTagName(scope, tagName)) {
+        if (element.attribute("id") == id) {
+          return element;
+        }
+      }
+    }
+    return QDomElement();
+  };
 
-  QDomElement channelElement = animationElement.elementsByTagName("channel").at(0).toElement();
-  Channel channel = parseColladaLibrarayAnimationChannel(channelElement);
+  const QString id = animationElement.attribute("id");
+  QList<QDomElement> channelElements = directDescendentsByTagName(animationElement, "channel");
+  QStringList animationIds;
 
-  Animation* animation = new Animation(sources, sampler, channel);
-  collada.addAnimation(id, animation);
+  for (int i = 0; i < channelElements.size(); i++) {
+    Channel channel = parseColladaLibrarayAnimationChannel(channelElements[i]);
+    const QString samplerId = channel.source().mid(1);
+
+    QDomElement samplerElement = findById("sampler", samplerId);
+    if (samplerElement.isNull()) {
+      qWarning() << "Animation" << id << "has no sampler" << samplerId;
+      continue;
+    }
+
+    Sampler sampler = parseColladaLibraryAnimationSampler(samplerElement);
+
+    QMap<QString, Source*> sources;
+    for (const QString& url : sampler.inputs().values()) {
+      const QString sourceId = url.mid(1);
+      QDomElement sourceElement = findById("source", sourceId);
+      if (sourceElement.isNull()) {
+        qWarning() << "Animation" << id << "has no source" << sourceId;
+        continue;
+      }
+      sources.insert(sourceId, parseColladaLibraryAnimationSource(sourceElement));
+    }
+
+    QString animationId = channelElements.size() == 1 ? id : QString("%1-%2").arg(id).arg(i);
+    if (id.isEmpty()) {
+      animationId = samplerId;
+    }
+
+    collada.addAnimation(animationId, new Animation(sources, sampler, channel));
+    animationIds.append(animationId);
+  }
+
+  const QList<QDomElement> childAncestors = QList<QDomElement>(ancestors) << animationElement;
+  for (QDomElement& childElement : directDescendentsByTagName(animationElement, "animation")) {
+    animationIds.append(parseColladaLibraryAnimation(childElement, childAncestors, collada, animationGroups));
+  }
+
+  if (!id.isEmpty()) {
+    animationGroups.insert(id, animationIds);
+  }
+
+  return animationIds;
 }
 
-void QCollada::XML::parseColladaLibraryAnimationClip(QDomElement& animationClipElement, QCollada::Collada& collada)
+void QCollada::XML::parseColladaLibraryAnimationClip(QDomElement& animationClipElement, QCollada::Collada& collada, const QMap<QString, QStringList>& animationGroups)
 {
   QString id = animationClipElement.attribute("id");
   QString name = animationClipElement.attribute("name");
@@ -463,7 +506,17 @@ void QCollada::XML::parseColladaLibraryAnimationClip(QDomElement& animationClipE
   for (int i = 0; i < instanceAnimationElements.size(); i++) {
     QDomElement instanceAnimationElement = instanceAnimationElements.at(i).toElement();
 
-    instanceAnimations.append(InstanceAnimation(instanceAnimationElement.attribute("url")));
+    const QString url = instanceAnimationElement.attribute("url");
+
+    const auto group = animationGroups.find(url.mid(1));
+    if (group == animationGroups.end()) {
+      instanceAnimations.append(InstanceAnimation(url));
+      continue;
+    }
+
+    for (const QString& animationId : *group) {
+      instanceAnimations.append(InstanceAnimation(QString("#%1").arg(animationId)));
+    }
   }
 
   AnimationClip* animationClip = new AnimationClip(name, instanceAnimations);

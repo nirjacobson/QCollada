@@ -40,8 +40,8 @@ namespace QCollada {
       static void parseColladaLibraryEffects(QDomDocument& document, Collada& collada);
       static void parseColladaLibraryMaterials(QDomDocument& document, Collada& collada);
       static void parseColladaLibraryGeometries(QDomDocument& document, Collada& collada);
-      static void parseColladaLibraryAnimations(QDomDocument& document, Collada& collada);
-      static void parseColladaLibraryAnimationClips(QDomDocument& document, Collada& collada);
+      static void parseColladaLibraryAnimations(QDomDocument& document, Collada& collada, QMap<QString, QStringList>& animationGroups);
+      static void parseColladaLibraryAnimationClips(QDomDocument& document, Collada& collada, const QMap<QString, QStringList>& animationGroups);
       static void parseColladaLibraryControllers(QDomDocument& document, Collada& collada);
       static void parseColladaLibraryVisualScenes(QDomDocument& document, Collada& collada);
       static void parseColladaScene(QDomDocument& document, Collada& collada);
@@ -55,8 +55,8 @@ namespace QCollada {
       static Source* parseColladaLibraryGeometryMeshSource(QDomElement& sourceElement);
       static Vertices parseColladaLibraryGeometryMeshVertices(QDomElement& verticesElement);
       static Triangles parseColladaLibraryGeometryMeshTriangles(QDomElement& trianglesElement);
-      static void parseColladaLibraryAnimation(QDomElement& animationElement, Collada& collada);
-      static void parseColladaLibraryAnimationClip(QDomElement& animationClipElement, Collada& collada);
+      static QStringList parseColladaLibraryAnimation(QDomElement& animationElement, const QList<QDomElement>& ancestors, Collada& collada, QMap<QString, QStringList>& animationGroups);
+      static void parseColladaLibraryAnimationClip(QDomElement& animationClipElement, Collada& collada, const QMap<QString, QStringList>& animationGroups);
       static Source* parseColladaLibraryAnimationSource(QDomElement& sourceElement);
       static Sampler parseColladaLibraryAnimationSampler(QDomElement& samplerElement);
       static Channel parseColladaLibrarayAnimationChannel(QDomElement& channelElement);
