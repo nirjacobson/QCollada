@@ -340,11 +340,38 @@ QCollada::Mesh QCollada::XML::parseColladaLibraryGeometryMesh(QDomElement& meshE
   QDomElement verticesElement = meshElement.elementsByTagName("vertices").at(0).toElement();
   Vertices vertices = parseColladaLibraryGeometryMeshVertices(verticesElement);
 
+  QMap<Triangles::Semantic, QString> vertexAttributes;
+  QDomNodeList verticesInputElements = verticesElement.elementsByTagName("input");
+  for (int i = 0; i < verticesInputElements.size(); i++) {
+    QDomElement inputElement = verticesInputElements.at(i).toElement();
+    QString semantic = inputElement.attribute("semantic");
+    if (semantic == "NORMAL") {
+      vertexAttributes.insert(Triangles::Semantic::NORMAL, inputElement.attribute("source"));
+    } else if (semantic == "TEXCOORD") {
+      vertexAttributes.insert(Triangles::Semantic::TEXCOORD, inputElement.attribute("source"));
+    } else if (semantic == "COLOR") {
+      vertexAttributes.insert(Triangles::Semantic::COLOR, inputElement.attribute("source"));
+    }
+  }
+
   QList<Triangles> triangles;
   QDomNodeList trianglesElements = meshElement.elementsByTagName("triangles");
   for (int i = 0; i < trianglesElements.size(); i++) {
     QDomElement trianglesElement = trianglesElements.at(i).toElement();
-    triangles.append( parseColladaLibraryGeometryMeshTriangles(trianglesElement) );
+    Triangles parsed = parseColladaLibraryGeometryMeshTriangles(trianglesElement);
+
+    if (!vertexAttributes.isEmpty() && parsed.inputs().contains(Triangles::Semantic::VERTEX)) {
+      QMap<Triangles::Semantic, QPair<QString, int>> inputs = parsed.inputs();
+      int vertexOffset = inputs[Triangles::Semantic::VERTEX].second;
+      for (auto it = vertexAttributes.begin(); it != vertexAttributes.end(); ++it) {
+        if (!inputs.contains(it.key())) {
+          inputs.insert(it.key(), QPair<QString, int>(it.value(), vertexOffset));
+        }
+      }
+      parsed = Triangles(parsed.count(), parsed.material(), inputs, parsed.p());
+    }
+
+    triangles.append(parsed);
   }
 
   return Mesh(sources, vertices, triangles);
@@ -390,11 +417,9 @@ QCollada::Vertices QCollada::XML::parseColladaLibraryGeometryMeshVertices(QDomEl
   for (int i = 0; i < inputElements.size(); i++) {
     QDomElement inputElement = inputElements.at(i).toElement();
 
-    Vertices::Semantic semantic = Vertices::Semantic::POSITION;
     if (inputElement.attribute("semantic") == "POSITION") {
-      semantic = Vertices::Semantic::POSITION;
+      vertices.addInput(Vertices::Semantic::POSITION, inputElement.attribute("source"));
     }
-    vertices.addInput(semantic, inputElement.attribute("source"));
   }
 
   return vertices;
